@@ -5,6 +5,7 @@
   "private": true,
   "author": "kud",
   "license": "MIT",
+  "homepage": "https://kud.io/projects/webext-notionish",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -29,8 +30,8 @@
     "mz:hub": "open 'https://addons.mozilla.org/developers/'"
   },
   "devDependencies": {
-    "web-ext": "10.7.0",
-    "wxt": "0.21.4"
+    "web-ext": "10.10.0",
+    "wxt": "0.21.5"
   },
   "dependencies": {
     "@kud/webext": "0.2.0",
