@@ -3,7 +3,7 @@ title: 🔧 Development
 description: Running Notionish from source, probing Google's markup, and how releases are built and signed.
 ---
 
-Notionish is plain JavaScript and hand-written CSS under Manifest V2, with [`web-ext`](https://github.com/mozilla/web-ext) (pinned at 10.6.0) doing the running, linting, building and signing. It needs Node 20 or later.
+Notionish is plain JavaScript and hand-written CSS under Manifest V2, built by [WXT](https://wxt.dev), with [`web-ext`](https://github.com/mozilla/web-ext) doing the linting and signing. Both are pinned in `package.json`. It needs Node 22 or later.
 
 ## Running it
 
@@ -16,7 +16,7 @@ npm run dev
 
 `npm run dev` launches Firefox Nightly with the extension loaded and reloaded on every file change, using a persistent profile at `~/.cache/notionish-dev-profile`. Sign into Google there once; the profile is kept between runs, and there is nothing to test against without a real session. `npm run dev:clean` uses a throwaway profile instead, for a first-install view.
 
-To load it by hand, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json`. Temporary add-ons need an explicit **Reload** after each change and are dropped when Firefox restarts.
+To load it by hand, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `.output/firefox-mv2/manifest.json` after `npm run build`. Temporary add-ons need an explicit **Reload** after each change and are dropped when Firefox restarts.
 
 ## Scripts
 
@@ -24,20 +24,20 @@ To load it by hand, open `about:debugging#/runtime/this-firefox`, choose **Load 
 | ------------------- | ---------------------------------------------------------------------------- |
 | `npm run dev`       | Firefox Nightly on the persistent dev profile, extension loaded and watched  |
 | `npm run dev:clean` | The same on a fresh temporary profile                                        |
-| `npm run lint`      | `web-ext lint`                                                               |
-| `npm run build`     | Builds the package into `web-ext-artifacts/`                                 |
-| `npm run version`   | Copies the `package.json` version into `manifest.json`                       |
-| `npm run publish`   | Builds, then opens the AMO Developer Hub for a first manual submission       |
+| `npm run build`     | Builds the extension into `.output/firefox-mv2`                              |
+| `npm run lint`      | `web-ext lint` on that build, so run it after `npm run build`                |
+| `npm run zip`       | Builds, then zips the package and the AMO sources archive into `.output/`    |
+| `npm run publish`   | Zips, then opens the AMO Developer Hub for a first manual submission         |
 
-`publish.sh`, `tools/`, `package-lock.json` and `.github/` are left out of every built and signed package.
+The package holds only what WXT builds, plus the icon and font copied from `public/`. The manifest is generated from `wxt.config.ts`, and its version comes from `package.json`.
 
 ## How it fits together
 
-`src/content.js` runs at `document_start`, works out the surface from the URL, reads the settings and, if that surface is enabled, sets `data-notionish-surface` and `data-notionish-focus` on the page's root element. Every hiding and restyling rule in `src/content/shared.css`, `docs.css` and `sheets.css` is gated on those attributes, so if the script never runs the stylesheets do nothing and Google's normal interface shows.
+`entrypoints/content/index.js` runs at `document_start`, works out the surface from the URL, reads the settings and, if that surface is enabled, sets `data-notionish-surface` and `data-notionish-focus` on the page's root element. Every hiding and restyling rule in `shared.css`, `docs.css` and `sheets.css` is gated on those attributes, so if the script never runs the stylesheets do nothing and Google's normal interface shows.
 
-JavaScript reaches past the stylesheets in only three places, all because canvas text is out of a stylesheet's reach: the injected `@font-face` for the UI typeface, the optional document font swap, and the Docs zoom. `src/background.js` performs the zoom with `tabs.setZoom`, which a content script cannot call, and relays the keyboard shortcut to the active tab.
+JavaScript reaches past the stylesheets in only three places, all because canvas text is out of a stylesheet's reach: the injected `@font-face` for the UI typeface, the optional document font swap, and the Docs zoom. `entrypoints/background.js` performs the zoom with `tabs.setZoom`, which a content script cannot call, and relays the keyboard shortcut to the active tab.
 
-`src/settings.js` is the single declaration of the stored preferences, loaded as a classic script by the content script, popup and options page alike.
+`utils/settings.js` is the single declaration of the stored preferences, imported by the content script, popup and options page alike.
 
 ## Probing Google's markup
 

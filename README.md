@@ -154,7 +154,7 @@ Releases are signed and uploaded to AMO automatically by [`.github/workflows/rel
 | Language     | Vanilla JavaScript — ES modules where the manifest allows it |
 | Styling      | Hand-written CSS, gated by `data-notionish-*` attributes     |
 | Storage      | `browser.storage.sync`                                       |
-| Tooling      | WXT 0.21.4 builds and zips; `web-ext` 10.7.0 lints and signs |
+| Tooling      | WXT 0.21.5 builds and zips; `web-ext` 10.10.0 lints and signs |
 | CI / Release | GitHub Actions — signs and uploads to AMO on `v*` tag push   |
 
 ---
